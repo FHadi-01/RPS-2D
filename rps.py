@@ -2,6 +2,7 @@ import random
 import time
 import tkinter as tk
 
+
 CHOICES = ["rock", "paper", "scissors"]
 SHORTCUTS = {"r": "rock", "p": "paper", "s": "scissors"}
 BEATS = {"rock": "scissors", "paper": "rock", "scissors": "paper"}
@@ -58,7 +59,7 @@ class Game:
                               highlightcolor=CLAY, state="disabled")
         c.create_window(260, 440, window=self.entry, height=46)
 
-        # Drawn on the canvas because Macs ignore normal button colours
+        # Drawn on the canvas because some platforms ignore normal button colours.
         self.button = self.rounded(170, 495, 350, 547, 26, fill=CLAY, tags="button")
         self.button_text = c.create_text(260, 521, text="START", fill="white",
                                          font=(SANS, 15, "bold"), tags="button")
@@ -79,13 +80,14 @@ class Game:
         c.delete("confetti")
         self.confetti = []
 
-        # Equal 1 in 3 chance, picked before you type so it can't cheat
+        # Choose before the player types so the opponent cannot react to the answer.
         self.ai_choice = random.choice(CHOICES)
 
         c.itemconfig(self.opponent, text="Opponent: ???", fill=GREY)
         c.itemconfig(self.word, font=(SERIF, 48), fill=INK)
         c.itemconfig(self.info, text="Type your choice now!")
         c.itemconfig(self.button, fill="#C9C6BB")
+        c.itemconfig(self.button_text, text="ROUND IN PROGRESS")
         self.entry.config(state="normal")
         self.entry.delete(0, tk.END)
         self.root.lift()
@@ -94,6 +96,8 @@ class Game:
         self.tick()
 
     def tick(self):
+        if not self.running:
+            return
         elapsed = time.monotonic() - self.start_time
         if elapsed >= 6:
             self.finish()
@@ -135,7 +139,7 @@ class Game:
             x, y = random.randint(0, 520), random.randint(-600, 0)
             if i % 12 == 0:
                 piece = self.canvas.create_text(
-                    x, y, text=random.choice(["\\o/", "^_^", "WOW", "GG"]),
+                    x, y, text=random.choice([r"\o/", "^_^", "WOW", "GG"]),
                     fill=random.choice(colours), font=(SANS, 18, "bold"), tags="confetti")
             else:
                 piece = self.canvas.create_rectangle(
@@ -145,12 +149,13 @@ class Game:
         self.fall(self.confetti)
 
     def fall(self, pieces):
-        # Stop if a new round has cleared this batch
+        # Stop if a new round has cleared this batch.
         if pieces is not self.confetti:
             return
         for piece, dx, dy in pieces:
             self.canvas.move(piece, dx, dy)
-        if self.canvas.bbox("confetti") and self.canvas.bbox("confetti")[1] < 600:
+        bounds = self.canvas.bbox("confetti")
+        if bounds and bounds[1] < 600:
             self.root.after(30, self.fall, pieces)
         else:
             self.canvas.delete("confetti")
@@ -160,4 +165,3 @@ if __name__ == "__main__":
     root = tk.Tk()
     Game(root)
     root.mainloop()
-    
