@@ -1,5 +1,5 @@
 import { readFile, writeFile } from 'node:fs/promises';
-import { dirname, join, resolve } from 'node:path';
+import { dirname, join, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
 const project = resolve(dirname(fileURLToPath(import.meta.url)), '..');
@@ -8,7 +8,7 @@ let html = await readFile(output, 'utf8');
 
 async function inlineAsset(match, url, kind) {
   const asset = resolve(project, 'dist', url.replace(/^\.\//, ''));
-  if (!asset.startsWith(resolve(project, 'dist') + '\\')) {
+  if (!asset.startsWith(resolve(project, 'dist') + sep)) {
     throw new Error(`Unexpected asset path: ${url}`);
   }
   let contents = await readFile(asset, 'utf8');
