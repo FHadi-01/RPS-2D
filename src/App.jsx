@@ -16,6 +16,8 @@ const LINES = {
 const randomLine = (kind) => LINES[kind][Math.floor(Math.random() * LINES[kind].length)];
 const resultFor = (you, foe) => !you ? 'miss' : you === foe ? 'draw' : BEATS[you] === foe ? 'win' : 'lose';
 const savedSettings = () => { try { return { music: true, effects: true, volume: 60, motion: true, speed: '2', chantSpeed: '1', skipOnPick: false, ...JSON.parse(localStorage.getItem('rps2d-settings')) }; } catch { return { music: true, effects: true, volume: 60, motion: true, speed: '2', chantSpeed: '1', skipOnPick: false }; } };
+const emptyStats = { battlesWon: 0, battlesLost: 0, roundsWon: 0, roundsLost: 0, hardcoreWon: 0, hardcoreLost: 0 };
+const savedStats = () => { try { return { ...emptyStats, ...JSON.parse(localStorage.getItem('rps2d-stats')) }; } catch { return emptyStats; } };
 function shuffled(items) { const copy = [...items]; for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; } return copy; }
 function makeRun(length) { return shuffled(TRAINERS).slice(0, length).map(t => ({ ...t, biome: t.id === 0 ? BIOMES[0] : BIOMES[1 + Math.floor(Math.random() * (BIOMES.length - 1))] })); }
 
@@ -88,6 +90,7 @@ export default function App() {
   const [screen, setScreen] = useState('menu');
   const [settings, setSettings] = useState(savedSettings);
   const [scores, setScores] = useState({ wins: 0, losses: 0, draws: 0, streak: 0 });
+  const [stats, setStats] = useState(savedStats);
   const [trainerIndex, setTrainerIndex] = useState(0);
   const [youHp, setYouHp] = useState(3);
   const [foeHp, setFoeHp] = useState(3);
@@ -112,6 +115,7 @@ export default function App() {
   const sound = (name) => audio.current.effect(name, settingsRef.current.effects ? settingsRef.current.volume / 100 : 0);
 
   useEffect(() => { try { localStorage.setItem('rps2d-settings', JSON.stringify(settings)); } catch { /* Private browsing may block storage. */ } }, [settings]);
+  useEffect(() => { try { localStorage.setItem('rps2d-stats', JSON.stringify(stats)); } catch { /* Private browsing may block storage. */ } }, [stats]);
   useEffect(() => {
     if (!settings.music || screen !== 'game' || paused) return undefined;
     let step = 0;
@@ -203,6 +207,7 @@ export default function App() {
           setLine(outcome === 'win' ? opponent.lose : outcome === 'draw' ? opponent.draw : opponent.win);
           if (outcome === 'win') { hpRef.current.foe--; setFoeHp(hpRef.current.foe); }
           if (outcome === 'lose' || outcome === 'miss') { hpRef.current.you--; setYouHp(hpRef.current.you); }
+          setStats(previous => ({ ...previous, roundsWon: previous.roundsWon + (outcome === 'win' ? 1 : 0), roundsLost: previous.roundsLost + (outcome === 'lose' || outcome === 'miss' ? 1 : 0) }));
           sound('reveal');
           setScores((previous) => ({
             wins: previous.wins + (outcome === 'win' ? 1 : 0),
@@ -215,9 +220,10 @@ export default function App() {
         if (next === 'result') sound(resultRef.current === 'win' ? 'win' : resultRef.current === 'draw' ? 'draw' : 'lose');
         if (next === 'finish') {
           window.clearInterval(timer);
-          if (hpRef.current.you <= 0) { setScreen('defeat'); return; }
+          if (hpRef.current.you <= 0) { setStats(previous => ({ ...previous, battlesLost: previous.battlesLost + 1, hardcoreLost: previous.hardcoreLost + (modeRef.current === 'hardcore' ? 1 : 0) })); setScreen('defeat'); return; }
           if (hpRef.current.foe <= 0) {
-            if (trainerRef.current === runRef.current.length - 1) { setScreen('complete'); return; }
+            setStats(previous => ({ ...previous, battlesWon: previous.battlesWon + 1 }));
+            if (trainerRef.current === runRef.current.length - 1) { if (modeRef.current === 'hardcore') setStats(previous => ({ ...previous, hardcoreWon: previous.hardcoreWon + 1 })); setScreen('complete'); return; }
             const following = trainerRef.current + 1;
             trainerRef.current = following;
             hpRef.current = { you: modeRef.current === 'hardcore' ? hpRef.current.you : 3, foe: modeRef.current === 'hardcore' ? 1 : 3 };
@@ -240,13 +246,13 @@ export default function App() {
 
   return <main className={`page ${settings.motion ? '' : 'reduced-motion'}`} style={{ '--rush-duration': `${.42 / (Number(settings.speed) || 3)}s`, '--cloud-duration': `${.16 / (Number(settings.speed) || 3)}s` }}>
     <section className="game" aria-label="RPS 2D trainer battle">
-      <header className="game-topbar"><div className="brand"><span className="brand-mark">✦</span> RPS <em>2D</em></div><div className="top-actions"><span className="record">{mode.toUpperCase()} · {trainerIndex + 1}/{mode === 'hardcore' ? 10 : 50}</span>{screen === 'game' && <button onClick={togglePause}>Ⅱ PAUSE</button>}<button disabled={screen === 'game'} onClick={() => { sound('click'); setSettingsOrigin(screen); setScreen('settings'); }} aria-label="Open settings">⚙ SETTINGS</button><button disabled={screen === 'game'} onClick={leaveRun} aria-label="Open menu">☰ MENU</button></div></header>
+      <header className="game-topbar"><div className="brand"><span className="brand-mark">✦</span> RPS <em>2D</em></div>{screen === 'game' && <div className="top-actions"><span className="record">{mode.toUpperCase()} · {trainerIndex + 1}/{mode === 'hardcore' ? 10 : 50}</span><button onClick={togglePause}>Ⅱ PAUSE</button></div>}</header>
       <div className="battlefield">
         <Scenery biome={trainer.biome} />
-        <div className="stage-label">{trainer.biome.name.toUpperCase()} <span>{trainerIndex + 1} / {mode === 'hardcore' ? 10 : 50}</span></div>
+        {screen === 'game' && <div className="stage-label">{trainer.biome.name.toUpperCase()} <span>{trainerIndex + 1} / {mode === 'hardcore' ? 10 : 50}</span></div>}
         <div className="spark spark-one"/><div className="spark spark-two"/><div className="spark spark-three"/>
-        <div className="status status-foe"><span>{trainer.name.toUpperCase()}</span><small>{trainer.title.toUpperCase()}</small><div className="hearts" aria-label={`${foeHp} opponent hearts`}>{Array.from({length: mode === 'hardcore' ? 1 : 3},(_,i) => <b key={i} className={i < foeHp ? 'full' : 'empty'}>♥</b>)}</div></div>
-        <div className="status status-you"><span>YOU</span><small>{mode.toUpperCase()}</small><div className="hearts" aria-label={`${youHp} player hearts`}>{Array.from({length: mode === 'hardcore' ? 10 : 3},(_,i) => <b key={i} className={i < youHp ? 'full' : 'empty'}>♥</b>)}</div></div>
+        {screen === 'game' && <><div className="status status-foe"><span>{trainer.name.toUpperCase()}</span><small>{trainer.title.toUpperCase()}</small><div className="hearts" aria-label={`${foeHp} opponent hearts`}>{Array.from({length: mode === 'hardcore' ? 1 : 3},(_,i) => <b key={i} className={i < foeHp ? 'full' : 'empty'}>♥</b>)}</div></div>
+        <div className="status status-you"><span>YOU</span><small>{mode.toUpperCase()}</small><div className="hearts" aria-label={`${youHp} player hearts`}>{Array.from({length: mode === 'hardcore' ? 10 : 3},(_,i) => <b key={i} className={i < youHp ? 'full' : 'empty'}>♥</b>)}</div></div></>}
         <div className="trainer trainer-foe"><TrainerAvatar id={trainer.id}/><span className={`emotion ${phase === 'result' ? result === 'win' ? 'sad' : result === 'lose' || result === 'miss' ? 'happy' : 'neutral' : ''}`}>{phase === 'result' ? result === 'win' ? ':( ' : result === 'lose' || result === 'miss' ? ':D' : ':|' : ''}</span></div>
         <div className="trainer trainer-you"><TrainerAvatar hero/></div>
         {counting && <><div className="shout shout-foe">{activeWord}!</div><div className="shout shout-you">{activeWord}!</div><div className="chant-track"><i style={{ width: `${Math.min(100, elapsed / 6 * 100)}%` }} /></div></>}
@@ -261,7 +267,8 @@ export default function App() {
             <div className={`outcome outcome-${result}`}>{result === 'win' ? 'YOUR POINT!' : result === 'draw' ? 'A DRAW!' : `${trainer.name.toUpperCase()} SCORES!`}</div>
           </>}
         </div>}
-        {screen === 'menu' && <div className="start-overlay"><div className="start-card"><h1>RPS <span>2D</span></h1><div className="menu-hero"><Creature kind="rock"/><Creature kind="paper"/><Creature kind="scissors"/></div><button onClick={() => setScreen('modes')}>GAME MODES</button><button className="secondary" onClick={() => { setSettingsOrigin('menu'); setScreen('settings'); }}>SETTINGS</button><button className="secondary" onClick={() => setScreen('how')}>HOW TO PLAY</button><button className="secondary" onClick={() => { setScreen('quit'); window.close(); }}>QUIT</button></div></div>}
+        {screen === 'menu' && <div className="start-overlay"><div className="start-card"><h1>RPS <span>2D</span></h1><div className="menu-hero"><Creature kind="rock"/><Creature kind="paper"/><Creature kind="scissors"/></div><button onClick={() => setScreen('modes')}>GAME MODES</button><button className="secondary" onClick={() => { setSettingsOrigin('menu'); setScreen('settings'); }}>SETTINGS</button><button className="secondary" onClick={() => setScreen('stats')}>STATISTICS</button><button className="secondary" onClick={() => setScreen('how')}>HOW TO PLAY</button><button className="secondary" onClick={() => { setScreen('quit'); window.close(); }}>QUIT</button></div></div>}
+        {screen === 'stats' && <div className="start-overlay"><div className="start-card info-card"><h2>STATISTICS</h2><div className="stats-grid"><span>Battles won</span><b>{stats.battlesWon}</b><span>Battles lost</span><b>{stats.battlesLost}</b><span>Rounds won</span><b>{stats.roundsWon}</b><span>Rounds lost</span><b>{stats.roundsLost}</b><span>Hardcore runs won</span><b>{stats.hardcoreWon}</b><span>Hardcore runs lost</span><b>{stats.hardcoreLost}</b></div><button onClick={() => setScreen('menu')}>BACK</button></div></div>}
         {screen === 'modes' && <div className="start-overlay"><div className="start-card info-card"><h2>GAME MODES</h2><div className="mode-card"><b>CASUAL</b><button onClick={() => startRun('casual')}>PLAY ▶</button></div><div className="mode-card"><b>HARDCORE</b><button onClick={() => startRun('hardcore')}>PLAY ▶</button></div><button className="secondary" onClick={() => setScreen('menu')}>BACK</button></div></div>}
         {screen === 'how' && <div className="start-overlay"><div className="start-card info-card"><span className="eyebrow">THE RULES</span><h2>HOW TO PLAY</h2><p>Pick Rock, Paper, or Scissors during the six-second chant. You can change your move until time runs out.</p><p>Rock beats Scissors · Paper beats Rock · Scissors beat Paper.</p><p>Win three rounds to defeat a trainer. Lose three rounds and your run ends. Hearts refill for each new trainer.</p><button onClick={() => setScreen('menu')}>BACK TO MENU</button></div></div>}
         {screen === 'settings' && <div className="start-overlay"><div className="start-card info-card"><h2>SETTINGS</h2><label className="setting-row">Soundtrack <input type="checkbox" checked={settings.music} onChange={(e) => updateSetting('music', e.target.checked)}/></label><label className="setting-row">Sound effects <input type="checkbox" checked={settings.effects} onChange={(e) => updateSetting('effects', e.target.checked)}/></label><label className="setting-row">Volume <input type="range" min="0" max="100" value={settings.volume} onChange={(e) => updateSetting('volume', Number(e.target.value))}/><span>{settings.volume}%</span></label><label className="setting-row">Animation speed <select value={settings.speed} onChange={(e) => updateSetting('speed', e.target.value)}><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="skip">Skip</option></select></label><label className="setting-row">Chant speed <select value={settings.chantSpeed} onChange={(e) => updateSetting('chantSpeed', e.target.value)}><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label><label className="setting-row">Skip chant on pick <input type="checkbox" checked={settings.skipOnPick} onChange={(e) => updateSetting('skipOnPick', e.target.checked)}/></label><button onClick={() => setScreen(settingsOrigin)}>DONE</button></div></div>}
