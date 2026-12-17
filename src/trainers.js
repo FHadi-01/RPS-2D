@@ -1,4 +1,5 @@
 export const BIOMES = [
+  { name: 'Dojo', sky: '#b7d6d3', land: '#9fb47b', hill: '#8cae9b' },
   { name: 'Plains', sky: '#8ccbdc', land: '#80ba67', hill: '#78aa83' },
   { name: 'Autumn Grove', sky: '#f4b987', land: '#bd9b5a', hill: '#b97055' },
   { name: 'Crystal Coast', sky: '#88d9dd', land: '#69c6ba', hill: '#669bc4' },
@@ -9,6 +10,11 @@ export const BIOMES = [
   { name: 'Volcanic Pass', sky: '#bd7b70', land: '#98705c', hill: '#77546b' },
   { name: 'Cloud Temple', sky: '#a9c9df', land: '#9fbd9e', hill: '#809cb8' },
   { name: 'Starlit Summit', sky: '#526a9a', land: '#7895a8', hill: '#596d96' },
+  { name: 'Bamboo Vale', sky: '#b2d8ad', land: '#80b37d', hill: '#649d82' },
+  { name: 'Coral Reef', sky: '#8ed2df', land: '#6aafc0', hill: '#e8a68f' },
+  { name: 'Golden Prairie', sky: '#f2dca2', land: '#c3ba66', hill: '#b5a36f' },
+  { name: 'Thunder Mesa', sky: '#798da8', land: '#9b886e', hill: '#6f7186' },
+  { name: 'Fungal Hollow', sky: '#a6a2c2', land: '#8b9b80', hill: '#7b799f' },
 ];
 
 // Each entry has a distinct name, look seed, attitude, and lines.
@@ -68,5 +74,5 @@ const ROSTER = [
 export const TRAINERS = ROSTER.map(([name, title, intro, lose, win], index) => ({
   id: index, name: `Trainer ${name}`, title, intro, lose, win,
   draw: `${name}: An even match. We go again.`,
-  biome: BIOMES[Math.floor(index / 5) % BIOMES.length],
+  biome: index === 0 ? BIOMES[0] : BIOMES[(index % (BIOMES.length - 1)) + 1],
 }));

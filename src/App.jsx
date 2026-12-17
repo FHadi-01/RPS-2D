@@ -1,7 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { SoundEngine } from './audio.js';
 import { Creature, TrainerAvatar } from './PixelArt.jsx';
-import { TRAINERS } from './trainers.js';
+import { BIOMES, TRAINERS } from './trainers.js';
 
 const MOVES = ['rock', 'paper', 'scissors'];
 const BEATS = { rock: 'scissors', paper: 'rock', scissors: 'paper' };
@@ -15,7 +15,9 @@ const LINES = {
 };
 const randomLine = (kind) => LINES[kind][Math.floor(Math.random() * LINES[kind].length)];
 const resultFor = (you, foe) => !you ? 'miss' : you === foe ? 'draw' : BEATS[you] === foe ? 'win' : 'lose';
-const savedSettings = () => { try { return { music: true, effects: true, volume: 60, motion: true, speed: '2', ...JSON.parse(localStorage.getItem('rps2d-settings')) }; } catch { return { music: true, effects: true, volume: 60, motion: true, speed: '2' }; } };
+const savedSettings = () => { try { return { music: true, effects: true, volume: 60, motion: true, speed: '2', chantSpeed: '1', skipOnPick: false, ...JSON.parse(localStorage.getItem('rps2d-settings')) }; } catch { return { music: true, effects: true, volume: 60, motion: true, speed: '2', chantSpeed: '1', skipOnPick: false }; } };
+function shuffled(items) { const copy = [...items]; for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; } return copy; }
+function makeRun(length) { return shuffled(TRAINERS).slice(0, length).map(t => ({ ...t, biome: t.id === 0 ? BIOMES[0] : BIOMES[1 + Math.floor(Math.random() * (BIOMES.length - 1))] })); }
 
 const ART = {
   rock: [
@@ -69,6 +71,7 @@ function Scenery({ biome }) {
   return <div className={`scenery biome-${biome.name.toLowerCase().replaceAll(' ', '-')}`} style={{ '--biome-sky': biome.sky, '--biome-land': biome.land, '--biome-hill': biome.hill }} aria-hidden="true">
     <div className="sky" /><div className="sun" /><div className="cloud cloud-a" /><div className="cloud cloud-b" />
     <div className="mountain mountain-a" /><div className="mountain mountain-b" /><div className="forest" />
+    <div className="dojo-hut"><span className="roof"/><span className="wall"/><span className="door"/></div>
     <div className="field" /><div className="platform platform-foe" /><div className="platform platform-you" />
     <div className="grass grass-a" /><div className="grass grass-b" /><div className="grass grass-c" />
   </div>;
@@ -88,6 +91,14 @@ export default function App() {
   const [trainerIndex, setTrainerIndex] = useState(0);
   const [youHp, setYouHp] = useState(3);
   const [foeHp, setFoeHp] = useState(3);
+  const [mode, setMode] = useState('casual');
+  const [paused, setPaused] = useState(false);
+  const [settingsOrigin, setSettingsOrigin] = useState('menu');
+  const runRef = useRef(TRAINERS);
+  const modeRef = useRef('casual');
+  const pauseRef = useRef(false);
+  const skipAtRef = useRef(null);
+  const abortRef = useRef(false);
   const hpRef = useRef({ you: 3, foe: 3 });
   const trainerRef = useRef(0);
   const audio = useRef(new SoundEngine());
@@ -97,23 +108,31 @@ export default function App() {
   const lastPhase = useRef('title');
   const settingsRef = useRef(settings);
   settingsRef.current = settings;
-  const trainer = TRAINERS[trainerIndex];
+  const trainer = runRef.current[trainerIndex] || TRAINERS[0];
   const sound = (name) => audio.current.effect(name, settingsRef.current.effects ? settingsRef.current.volume / 100 : 0);
 
   useEffect(() => { try { localStorage.setItem('rps2d-settings', JSON.stringify(settings)); } catch { /* Private browsing may block storage. */ } }, [settings]);
   useEffect(() => {
-    if (!settings.music || screen !== 'game') return undefined;
+    if (!settings.music || screen !== 'game' || paused) return undefined;
     let step = 0;
     const timer = setInterval(() => audio.current.music(step++, settings.volume / 100), 260);
     return () => clearInterval(timer);
-  }, [settings.music, settings.volume, screen]);
+  }, [settings.music, settings.volume, screen, paused]);
 
   function updateSetting(name, value) { setSettings((previous) => ({ ...previous, [name]: value })); sound('click'); }
+  function togglePause() { const next = !pauseRef.current; pauseRef.current = next; setPaused(next); sound('click'); }
+  function leaveRun() { abortRef.current = true; pauseRef.current = false; setPaused(false); setScreen('menu'); }
 
-  function startCasual() {
+  function startRun(selectedMode) {
+    const hardcore = selectedMode === 'hardcore';
+    modeRef.current = selectedMode;
+    setMode(selectedMode);
+    runRef.current = makeRun(hardcore ? 10 : 50);
     trainerRef.current = 0;
-    hpRef.current = { you: 3, foe: 3 };
-    setTrainerIndex(0); setYouHp(3); setFoeHp(3);
+    hpRef.current = { you: hardcore ? 10 : 3, foe: hardcore ? 1 : 3 };
+    setTrainerIndex(0); setYouHp(hpRef.current.you); setFoeHp(hpRef.current.foe);
+    abortRef.current = false;
+    pauseRef.current = false; setPaused(false);
     setScores({ wins: 0, losses: 0, draws: 0, streak: 0 });
     startRound(0);
   }
@@ -130,16 +149,18 @@ export default function App() {
     setFoe(picked);
     setResult(null);
     setElapsed(0);
-    setLine(TRAINERS[index].intro);
+    skipAtRef.current = null;
+    setLine(runRef.current[index].intro);
     setPhase('count');
     setRound((n) => n + 1);
   }
 
   function pick(move) {
-    if (phase !== 'count') return;
+    if (phase !== 'count' || paused) return;
     sound('pick');
     choiceRef.current = move;
     setChoice(move);
+    if (settingsRef.current.skipOnPick) skipAtRef.current = performance.now();
   }
 
   useEffect(() => {
@@ -154,9 +175,17 @@ export default function App() {
 
   useEffect(() => {
     if (round === 0) return undefined;
-    const started = performance.now();
+    let started = performance.now();
+    let pausedAt = null;
     const timer = window.setInterval(() => {
-      const seconds = (performance.now() - started) / 1000;
+      const now = performance.now();
+      if (abortRef.current) { window.clearInterval(timer); return; }
+      if (pauseRef.current) { pausedAt ??= now; return; }
+      if (pausedAt !== null) { const pauseLength = now - pausedAt; started += pauseLength; if (skipAtRef.current !== null) skipAtRef.current += pauseLength; pausedAt = null; }
+      const realSeconds = (now - started) / 1000;
+      const chantRate = Number(settingsRef.current.chantSpeed) || 1;
+      const chantDuration = 6 / chantRate;
+      const seconds = skipAtRef.current !== null ? 6 + (now - skipAtRef.current) / 1000 : realSeconds < chantDuration ? realSeconds * chantRate : 6 + realSeconds - chantDuration;
       setElapsed(seconds);
       const rate = settingsRef.current.speed === 'skip' ? Infinity : Number(settingsRef.current.speed);
       const revealEnd = 6 + (rate === Infinity ? 0 : .35 / rate);
@@ -170,7 +199,7 @@ export default function App() {
           const outcome = resultFor(choiceRef.current, foeRef.current);
           resultRef.current = outcome;
           setResult(outcome);
-          const opponent = TRAINERS[trainerRef.current];
+          const opponent = runRef.current[trainerRef.current];
           setLine(outcome === 'win' ? opponent.lose : outcome === 'draw' ? opponent.draw : opponent.win);
           if (outcome === 'win') { hpRef.current.foe--; setFoeHp(hpRef.current.foe); }
           if (outcome === 'lose' || outcome === 'miss') { hpRef.current.you--; setYouHp(hpRef.current.you); }
@@ -188,10 +217,10 @@ export default function App() {
           window.clearInterval(timer);
           if (hpRef.current.you <= 0) { setScreen('defeat'); return; }
           if (hpRef.current.foe <= 0) {
-            if (trainerRef.current === TRAINERS.length - 1) { setScreen('complete'); return; }
+            if (trainerRef.current === runRef.current.length - 1) { setScreen('complete'); return; }
             const following = trainerRef.current + 1;
             trainerRef.current = following;
-            hpRef.current = { you: 3, foe: 3 };
+            hpRef.current = { you: modeRef.current === 'hardcore' ? hpRef.current.you : 3, foe: modeRef.current === 'hardcore' ? 1 : 3 };
             setTrainerIndex(following); setYouHp(3); setFoeHp(3);
             startRound(following);
           } else startRound();
@@ -203,7 +232,7 @@ export default function App() {
     return () => window.clearInterval(timer);
   }, [round]);
 
-  const counting = phase === 'count';
+  const counting = screen === 'game' && !paused && phase === 'count';
   const activeWord = WORDS[Math.min(2, Math.floor(elapsed / 2))];
   const showFighters = ['reveal', 'rush', 'impact', 'result'].includes(phase);
   const winner = result === 'win' ? choice : result === 'lose' || result === 'miss' ? foe : null;
@@ -211,13 +240,13 @@ export default function App() {
 
   return <main className={`page ${settings.motion ? '' : 'reduced-motion'}`} style={{ '--rush-duration': `${.42 / (Number(settings.speed) || 3)}s`, '--cloud-duration': `${.16 / (Number(settings.speed) || 3)}s` }}>
     <section className="game" aria-label="RPS 2D trainer battle">
-      <header className="game-topbar"><div className="brand"><span className="brand-mark">✦</span> RPS <em>2D</em></div><div className="top-actions"><span className="record">CASUAL · {trainerIndex + 1}/50</span><button disabled={screen === 'game'} onClick={() => { sound('click'); setScreen('settings'); }} aria-label="Open settings">⚙ SETTINGS</button><button disabled={screen === 'game'} onClick={() => { sound('click'); setScreen('menu'); }} aria-label="Open menu">☰ MENU</button></div></header>
+      <header className="game-topbar"><div className="brand"><span className="brand-mark">✦</span> RPS <em>2D</em></div><div className="top-actions"><span className="record">{mode.toUpperCase()} · {trainerIndex + 1}/{mode === 'hardcore' ? 10 : 50}</span>{screen === 'game' && <button onClick={togglePause}>Ⅱ PAUSE</button>}<button disabled={screen === 'game'} onClick={() => { sound('click'); setSettingsOrigin(screen); setScreen('settings'); }} aria-label="Open settings">⚙ SETTINGS</button><button disabled={screen === 'game'} onClick={leaveRun} aria-label="Open menu">☰ MENU</button></div></header>
       <div className="battlefield">
         <Scenery biome={trainer.biome} />
-        <div className="stage-label">{trainer.biome.name.toUpperCase()} <span>TRAINER {trainerIndex + 1} / 50</span></div>
+        <div className="stage-label">{trainer.biome.name.toUpperCase()} <span>{trainerIndex + 1} / {mode === 'hardcore' ? 10 : 50}</span></div>
         <div className="spark spark-one"/><div className="spark spark-two"/><div className="spark spark-three"/>
-        <div className="status status-foe"><span>{trainer.name.toUpperCase()}</span><small>{trainer.title.toUpperCase()}</small><div className="hearts" aria-label={`${foeHp} opponent hearts`}>{[0,1,2].map(i => <b key={i} className={i < foeHp ? 'full' : 'empty'}>♥</b>)}</div></div>
-        <div className="status status-you"><span>YOU</span><small>CASUAL MODE</small><div className="hearts" aria-label={`${youHp} player hearts`}>{[0,1,2].map(i => <b key={i} className={i < youHp ? 'full' : 'empty'}>♥</b>)}</div></div>
+        <div className="status status-foe"><span>{trainer.name.toUpperCase()}</span><small>{trainer.title.toUpperCase()}</small><div className="hearts" aria-label={`${foeHp} opponent hearts`}>{Array.from({length: mode === 'hardcore' ? 1 : 3},(_,i) => <b key={i} className={i < foeHp ? 'full' : 'empty'}>♥</b>)}</div></div>
+        <div className="status status-you"><span>YOU</span><small>{mode.toUpperCase()}</small><div className="hearts" aria-label={`${youHp} player hearts`}>{Array.from({length: mode === 'hardcore' ? 10 : 3},(_,i) => <b key={i} className={i < youHp ? 'full' : 'empty'}>♥</b>)}</div></div>
         <div className="trainer trainer-foe"><TrainerAvatar id={trainer.id}/><span className={`emotion ${phase === 'result' ? result === 'win' ? 'sad' : result === 'lose' || result === 'miss' ? 'happy' : 'neutral' : ''}`}>{phase === 'result' ? result === 'win' ? ':( ' : result === 'lose' || result === 'miss' ? ':D' : ':|' : ''}</span></div>
         <div className="trainer trainer-you"><TrainerAvatar hero/></div>
         {counting && <><div className="shout shout-foe">{activeWord}!</div><div className="shout shout-you">{activeWord}!</div><div className="chant-track"><i style={{ width: `${Math.min(100, elapsed / 6 * 100)}%` }} /></div></>}
@@ -232,19 +261,20 @@ export default function App() {
             <div className={`outcome outcome-${result}`}>{result === 'win' ? 'YOUR POINT!' : result === 'draw' ? 'A DRAW!' : `${trainer.name.toUpperCase()} SCORES!`}</div>
           </>}
         </div>}
-        {screen === 'menu' && <div className="start-overlay"><div className="start-card"><span className="eyebrow">50 TRAINERS · 10 BIOMES</span><h1>RPS <span>2D</span></h1><p>A tiny adventure with very big hand gestures.</p><div className="menu-hero"><Creature kind="rock"/><Creature kind="paper"/><Creature kind="scissors"/></div><button onClick={() => setScreen('modes')}>GAME MODES</button><button className="secondary" onClick={() => setScreen('settings')}>SETTINGS</button><button className="secondary" onClick={() => setScreen('how')}>HOW TO PLAY</button><button className="secondary" onClick={() => { setScreen('quit'); window.close(); }}>QUIT</button></div></div>}
-        {screen === 'modes' && <div className="start-overlay"><div className="start-card info-card"><span className="eyebrow">CHOOSE YOUR JOURNEY</span><h2>GAME MODES</h2><div className="mode-card"><b>CASUAL MODE</b><p>50 trainers, 10 biomes, three hearts each. Hearts refill after every trainer.</p><button onClick={startCasual}>PLAY CASUAL ▶</button></div><div className="mode-card locked"><b>HARDER MODES</b><p>Coming in a future update.</p></div><button className="secondary" onClick={() => setScreen('menu')}>BACK</button></div></div>}
+        {screen === 'menu' && <div className="start-overlay"><div className="start-card"><h1>RPS <span>2D</span></h1><div className="menu-hero"><Creature kind="rock"/><Creature kind="paper"/><Creature kind="scissors"/></div><button onClick={() => setScreen('modes')}>GAME MODES</button><button className="secondary" onClick={() => { setSettingsOrigin('menu'); setScreen('settings'); }}>SETTINGS</button><button className="secondary" onClick={() => setScreen('how')}>HOW TO PLAY</button><button className="secondary" onClick={() => { setScreen('quit'); window.close(); }}>QUIT</button></div></div>}
+        {screen === 'modes' && <div className="start-overlay"><div className="start-card info-card"><h2>GAME MODES</h2><div className="mode-card"><b>CASUAL</b><button onClick={() => startRun('casual')}>PLAY ▶</button></div><div className="mode-card"><b>HARDCORE</b><button onClick={() => startRun('hardcore')}>PLAY ▶</button></div><button className="secondary" onClick={() => setScreen('menu')}>BACK</button></div></div>}
         {screen === 'how' && <div className="start-overlay"><div className="start-card info-card"><span className="eyebrow">THE RULES</span><h2>HOW TO PLAY</h2><p>Pick Rock, Paper, or Scissors during the six-second chant. You can change your move until time runs out.</p><p>Rock beats Scissors · Paper beats Rock · Scissors beat Paper.</p><p>Win three rounds to defeat a trainer. Lose three rounds and your run ends. Hearts refill for each new trainer.</p><button onClick={() => setScreen('menu')}>BACK TO MENU</button></div></div>}
-        {screen === 'settings' && <div className="start-overlay"><div className="start-card info-card"><span className="eyebrow">MAKE IT YOURS</span><h2>SETTINGS</h2><label className="setting-row">Soundtrack <input type="checkbox" checked={settings.music} onChange={(e) => updateSetting('music', e.target.checked)}/></label><label className="setting-row">Sound effects <input type="checkbox" checked={settings.effects} onChange={(e) => updateSetting('effects', e.target.checked)}/></label><label className="setting-row">Volume <input type="range" min="0" max="100" value={settings.volume} onChange={(e) => updateSetting('volume', Number(e.target.value))}/><span>{settings.volume}%</span></label><label className="setting-row">Animation speed <select value={settings.speed} onChange={(e) => updateSetting('speed', e.target.value)}><option value="0.5">0.5× slow</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="skip">Skip</option></select></label><small>The six-second choice window stays the same.</small><button onClick={() => setScreen('menu')}>DONE</button></div></div>}
-        {screen === 'defeat' && <div className="start-overlay"><div className="start-card info-card"><span className="eyebrow">THE JOURNEY PAUSES</span><h2>RUN OVER</h2><p>You reached trainer {trainerIndex + 1} of 50. Your hands deserve a break.</p><button onClick={startCasual}>TRY AGAIN</button><button className="secondary" onClick={() => setScreen('menu')}>MAIN MENU</button></div></div>}
-        {screen === 'complete' && <div className="start-overlay"><div className="start-card info-card"><span className="eyebrow">ALL 50 TRAINERS DEFEATED</span><h2>CHAMPION!</h2><p>Every biome conquered. Trainer Zen is impressed, though he will never say it aloud.</p><button onClick={startCasual}>PLAY AGAIN</button><button className="secondary" onClick={() => setScreen('menu')}>MAIN MENU</button></div></div>}
+        {screen === 'settings' && <div className="start-overlay"><div className="start-card info-card"><h2>SETTINGS</h2><label className="setting-row">Soundtrack <input type="checkbox" checked={settings.music} onChange={(e) => updateSetting('music', e.target.checked)}/></label><label className="setting-row">Sound effects <input type="checkbox" checked={settings.effects} onChange={(e) => updateSetting('effects', e.target.checked)}/></label><label className="setting-row">Volume <input type="range" min="0" max="100" value={settings.volume} onChange={(e) => updateSetting('volume', Number(e.target.value))}/><span>{settings.volume}%</span></label><label className="setting-row">Animation speed <select value={settings.speed} onChange={(e) => updateSetting('speed', e.target.value)}><option value="0.5">0.5×</option><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option><option value="skip">Skip</option></select></label><label className="setting-row">Chant speed <select value={settings.chantSpeed} onChange={(e) => updateSetting('chantSpeed', e.target.value)}><option value="1">1×</option><option value="2">2×</option><option value="3">3×</option></select></label><label className="setting-row">Skip chant on pick <input type="checkbox" checked={settings.skipOnPick} onChange={(e) => updateSetting('skipOnPick', e.target.checked)}/></label><button onClick={() => setScreen(settingsOrigin)}>DONE</button></div></div>}
+        {paused && screen === 'game' && <div className="start-overlay pause-overlay"><div className="start-card info-card"><h2>PAUSED</h2><button onClick={togglePause}>RESUME</button><button className="secondary" onClick={() => { setSettingsOrigin('game'); setScreen('settings'); }}>SETTINGS</button><button className="secondary" onClick={leaveRun}>MAIN MENU</button></div></div>}
+        {screen === 'defeat' && <div className="start-overlay"><div className="start-card info-card"><h2>RUN OVER</h2><p>Reached trainer {trainerIndex + 1}.</p><button onClick={() => startRun(mode)}>TRY AGAIN</button><button className="secondary" onClick={() => setScreen('menu')}>MAIN MENU</button></div></div>}
+        {screen === 'complete' && <div className="start-overlay"><div className="start-card info-card"><h2>CHAMPION!</h2><button onClick={() => startRun(mode)}>PLAY AGAIN</button><button className="secondary" onClick={() => setScreen('menu')}>MAIN MENU</button></div></div>}
         {screen === 'quit' && <div className="start-overlay"><div className="start-card info-card"><h2>SEE YOU SOON!</h2><p>You can close this browser tab whenever you are ready.</p><button onClick={() => setScreen('menu')}>BACK TO MENU</button></div></div>}
       </div>
-      <div className="ui-bottom">
+      <div className="ui-bottom" style={{ display: screen === 'game' ? 'grid' : 'none' }}>
         <div className="dialogue"><span className="speaker">{trainer.name.toUpperCase()}</span><p>{line}</p></div>
         <div className="command"><div className="command-head"><strong>{phase === 'result' ? 'BATTLE COMPLETE' : 'PICK YOUR MOVE!'}</strong><span>{counting ? `WORD ${Math.min(3, Math.floor(elapsed / 2) + 1)} OF 3` : 'R / P / S'}</span></div>
           <div className="moves">{MOVES.map((move, i) => <button key={move} onClick={() => pick(move)} disabled={!counting} className={`move ${move} ${choice === move ? 'selected' : ''}`} aria-pressed={choice === move}><span className="move-icon"><Creature kind={move} /></span><span>{move.toUpperCase()}<small>{['R', 'P', 'S'][i]}</small></span></button>)}</div>
-          <div className="move-hint">{counting ? choice ? `${choice.toUpperCase()} selected — change it before the chant ends` : 'Choose any time during the six-second chant' : 'Three hearts to win this battle'}</div>
+          <div className="move-hint">{counting ? choice ? `${choice.toUpperCase()} selected` : 'Choose your move' : ''}</div>
         </div>
       </div>
     </section>

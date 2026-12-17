@@ -13,8 +13,8 @@ npm.cmd run build
 
 Double-click `dist/index.html` to play. You do not need to leave a terminal or server running. Run `npm.cmd run build` again after changing the source code. The `.cmd` form works in PowerShell when it blocks `npm.ps1`.
 
-Choose a move with the buttons or press **R**, **P**, or **S** during the six second callout. Each word lasts two seconds. Trainer Pu chooses independently with an equal chance of each move.
+Choose a move with the buttons or press **R**, **P**, or **S** during the chant. At 1× chant speed, each word lasts two seconds. The opponent chooses independently with an equal chance of each move.
 
-The menu includes Casual Mode, instructions, and settings for music, sound effects, volume, and animation speed (0.5×, 1×, 2×, 3×, or skip). Settings are saved in your browser. The soundtrack and effects are generated locally, so the standalone game needs no downloaded audio files.
+The menu includes Casual and Hardcore modes, instructions, and settings for music, sound effects, volume, animation speed, chant speed, and skipping the chant after you pick. Settings are saved in your browser. The pixel font, soundtrack, and effects are bundled or generated locally.
 
-Casual Mode has 50 distinct trainers across 10 biomes. Each side has three hearts. Winning three rounds advances to the next trainer and refills both sides' hearts; losing three rounds ends the run.
+Casual Mode has 50 trainers. Each side has three hearts, which refill for the next trainer. Hardcore Mode has 10 trainers; you start with ten hearts that must last the whole run, while each opponent has one heart. Trainer Pu always appears at the dojo.

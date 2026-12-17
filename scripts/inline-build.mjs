@@ -11,7 +11,14 @@ async function inlineAsset(match, url, kind) {
   if (!asset.startsWith(resolve(project, 'dist') + '\\')) {
     throw new Error(`Unexpected asset path: ${url}`);
   }
-  const contents = await readFile(asset, 'utf8');
+  let contents = await readFile(asset, 'utf8');
+  if (kind === 'style') {
+    for (const match of contents.matchAll(/url\((?:['"])?(\.\/[^)'" ]+\.(?:woff2?|ttf))(?:['"])?\)/g)) {
+      const font = await readFile(resolve(dirname(asset), match[1]));
+      const type = match[1].endsWith('.woff2') ? 'font/woff2' : match[1].endsWith('.woff') ? 'font/woff' : 'font/ttf';
+      contents = contents.replace(match[0], () => `url(data:${type};base64,${font.toString('base64')})`);
+    }
+  }
   return kind === 'script'
     ? `<script type="module">${contents.replaceAll(/<\/script/gi, '<' + String.fromCharCode(92) + '/script')}</script>`
     : `<style>${contents.replaceAll(/<\/style/gi, '<' + String.fromCharCode(92) + '/style')}</style>`;
