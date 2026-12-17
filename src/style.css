@@ -18,3 +18,22 @@
 @keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-5px)}}@keyframes twinkle{0%,100%{opacity:.2;transform:scale(.7)}50%{opacity:.9;transform:scale(1)}}
 @media(max-width:800px){.game-topbar{padding:0 10px}.record{display:none}.brand{font-size:12px}.top-actions button{font-size:8px;padding:8px}.menu-hero .sprite{width:67px;height:67px}.start-card h1{font-size:26px}}
 @media(max-width:550px){.game-topbar{height:49px}.brand{font-size:10px}.brand-mark{font-size:14px}.top-actions{gap:5px}.top-actions button{font-size:7px;padding:6px}.start-card{padding:22px}.start-card h1{font-size:23px}.menu-hero{height:70px}.info-card h2{font-size:16px}.setting-row{font-size:12px}}
+/* Casual journey */
+.scenery .sky{background:linear-gradient(var(--biome-sky),#e4ead4)}
+.scenery .field{background:repeating-linear-gradient(0deg,var(--biome-land) 0 12px,color-mix(in srgb,var(--biome-land),#263d46 10%) 12px 20px)}
+.scenery .mountain{background:var(--biome-hill)}
+.scenery .forest{background:repeating-linear-gradient(90deg,var(--biome-hill) 0 36px,color-mix(in srgb,var(--biome-hill),#203d45 17%) 36px 72px)}
+.hearts{display:flex;gap:8px;margin-top:6px;font:25px Georgia,serif;line-height:1}.hearts b{font-weight:normal;text-shadow:2px 2px #563f4a}.hearts .full{color:#df655c}.hearts .empty{color:#b9beb4;text-shadow:none}
+.avatar-art{filter:drop-shadow(6px 8px 0 #17344266)!important}.trainer{transform-origin:center bottom;animation:breathing 1.8s steps(4) infinite!important}.trainer-you{animation-delay:.45s!important}.trainer-foe{width:168px;height:170px;right:17%;top:20%}.trainer-you{width:190px;height:190px;bottom:8%}
+.creature-art{filter:drop-shadow(5px 8px 0 #14364466)!important}.combatant .creature-art,.victor .creature-art{image-rendering:pixelated}
+.phase-rush .combatant,.phase-impact .combatant{transition-duration:calc(.42s / var(--animation-speed))}.fight-cloud{animation-duration:calc(.16s / var(--animation-speed))}.fight-cloud span{display:none}
+.mode-card{border:3px solid #324c50;background:#f3ead0;padding:15px;margin:12px 0;box-shadow:4px 4px #9aa99a}.mode-card b{font:12px 'Press Start 2P',monospace}.mode-card p{font-size:14px;margin:10px 0}.mode-card button{margin:8px auto 0}.mode-card.locked{opacity:.55}
+.start-card{overflow:auto;max-height:94%}.start-card .secondary{margin:9px auto 0}.start-card:has(.menu-hero) h1{margin:8px 0;font-size:32px}.start-card:has(.menu-hero) p{margin:7px 0}.start-card:has(.menu-hero) .menu-hero{height:70px;margin:0}.start-card:has(.menu-hero) .menu-hero .sprite{height:68px;width:68px}.start-card:has(.menu-hero) button{margin-top:7px;padding:9px 16px}.setting-row select{background:#fdf3d8;border:2px solid #324c50;padding:8px;font:12px 'Press Start 2P',monospace;max-width:170px}
+@keyframes breathing{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-4px) scaleY(1.025)}}
+@media(max-width:550px){.trainer-foe{width:140px;height:140px;right:8%;top:28%}.trainer-you{width:140px;height:140px;left:7%;bottom:14%}.status{width:235px}.hearts{font-size:20px}.start-card:has(.menu-hero) h1{font-size:23px}.start-card:has(.menu-hero) button{font-size:9px}.setting-row select{font-size:9px}}
+.biome-crystal-coast .field:after,.biome-misty-marsh .field:after{content:"";position:absolute;inset:15% 0 25%;background:repeating-linear-gradient(0deg,transparent 0 13px,#d6f8ea88 13px 17px,transparent 17px 33px)}
+.biome-sunset-dunes .field:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 90%,#f6d499 0 23%,transparent 24%),radial-gradient(ellipse at 78% 90%,#e9bc7e 0 28%,transparent 29%)}
+.biome-frost-peak .field:after,.biome-cloud-temple .field:after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff9ec 0 2px,transparent 3px);background-size:31px 29px;opacity:.72}
+.biome-volcanic-pass .field:after{content:"";position:absolute;inset:0;background:repeating-linear-gradient(108deg,transparent 0 90px,#e36d54 92px 97px,transparent 100px 170px);opacity:.7}
+.biome-moonlit-forest .sky:after,.biome-starlit-summit .sky:after{content:"";position:absolute;inset:0;background:radial-gradient(circle,#fff4cf 0 2px,transparent 3px);background-size:53px 43px;opacity:.8}
+.biome-autumn-grove .forest{filter:hue-rotate(-55deg) saturate(1.4)}.biome-plains .forest{filter:saturate(1.2)}
