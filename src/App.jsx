@@ -123,7 +123,7 @@ export default function App() {
     return () => clearInterval(timer);
   }, [settings.music, settings.volume, screen, paused]);
 
-  function updateSetting(name, value) { setSettings((previous) => ({ ...previous, [name]: value })); sound('click'); }
+  function updateSetting(name, value) { setSettings((previous) => ({ ...previous, [name]: value })); if (name !== 'volume' || value % 5 === 0) sound('click'); }
   function togglePause() { const next = !pauseRef.current; pauseRef.current = next; setPaused(next); sound('click'); }
   function leaveRun() { abortRef.current = true; pauseRef.current = false; setPaused(false); setScreen('menu'); }
 
