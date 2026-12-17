@@ -31,8 +31,8 @@
 .start-card{overflow:auto;max-height:94%}.start-card .secondary{margin:9px auto 0}.start-card:has(.menu-hero) h1{margin:8px 0;font-size:32px}.start-card:has(.menu-hero) p{margin:7px 0}.start-card:has(.menu-hero) .menu-hero{height:70px;margin:0}.start-card:has(.menu-hero) .menu-hero .sprite{height:68px;width:68px}.start-card:has(.menu-hero) button{margin-top:7px;padding:9px 16px}.setting-row select{background:#fdf3d8;border:2px solid #324c50;padding:8px;font:12px 'Press Start 2P',monospace;max-width:170px}
 @keyframes breathing{0%,100%{transform:translateY(0) scaleY(1)}50%{transform:translateY(-4px) scaleY(1.025)}}
 @media(max-width:550px){.trainer-foe{width:140px;height:140px;right:8%;top:28%}.trainer-you{width:140px;height:140px;left:7%;bottom:14%}.status{width:235px}.hearts{font-size:20px}.start-card:has(.menu-hero) h1{font-size:23px}.start-card:has(.menu-hero) button{font-size:9px}.setting-row select{font-size:9px}}
-.trainer-foe{right:auto;left:calc(76% - 84px);top:auto;bottom:calc(63% - 42px)}
-.trainer-you{left:calc(25% - 95px);bottom:calc(9% + 23px)}
+.trainer-foe{right:auto;left:calc(76% - 84px);top:auto;bottom:calc(63% - 55px)}
+.trainer-you{left:calc(25% - 95px);bottom:calc(9% + 10px)}
 @media(max-width:550px){.trainer-foe{right:auto;left:calc(76% - 70px)}.trainer-you{left:calc(25% - 70px)}}
 .biome-crystal-coast .field:after,.biome-misty-marsh .field:after{content:"";position:absolute;inset:15% 0 25%;background:repeating-linear-gradient(0deg,transparent 0 13px,#d6f8ea88 13px 17px,transparent 17px 33px)}
 .biome-sunset-dunes .field:after{content:"";position:absolute;inset:0;background:radial-gradient(ellipse at 30% 90%,#f6d499 0 23%,transparent 24%),radial-gradient(ellipse at 78% 90%,#e9bc7e 0 28%,transparent 29%)}
