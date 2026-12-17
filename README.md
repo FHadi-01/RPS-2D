@@ -1,0 +1,16 @@
+# RPS 2D
+
+A local rock, paper, scissors trainer battle made with React.
+
+## Run locally
+
+Install [Node.js](https://nodejs.org/), then open a terminal in this folder and run:
+
+```powershell
+npm.cmd install
+npm.cmd run build
+```
+
+Double-click `dist/index.html` to play. You do not need to leave a terminal or server running. Run `npm.cmd run build` again after changing the source code. The `.cmd` form works in PowerShell when it blocks `npm.ps1`.
+
+Choose a move with the buttons or press **R**, **P**, or **S** during the six second callout. Each word lasts two seconds. Trainer Pu chooses independently with an equal chance of each move.
