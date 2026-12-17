@@ -19,7 +19,7 @@ RPS 2D is a pixel-art Rock, Paper, Scissors trainer-battle game built with React
 
 ### Casual
 
-Face a 50-trainer run with three hearts. Winning a round removes one heart from the trainer; losing removes one of yours. Defeating a trainer restores one heart, up to three, and sends you to the next battle.
+Face a 50-trainer run with three hearts. Winning a round removes one heart from the trainer; losing removes one of yours. Defeating a trainer fully restores all three hearts and sends you to the next battle.
 
 ### Hardcore
 
@@ -40,7 +40,7 @@ The rules are:
 - Paper beats Rock
 - Matching moves draw
 
-Casual uses 50 trainers and restores one heart after each trainer defeated. Hardcore uses 10 trainers and 10 hearts for the full run. Endless uses Casual rules with no fixed finish. Statistics distinguish individual RPS rounds from trainers defeated and are stored locally in the browser.
+Casual uses 50 trainers and fully restores all three hearts after each trainer defeated. Hardcore uses 10 trainers and 10 hearts for the full run. Endless uses its own one-heart restoration rule with no fixed finish. Statistics distinguish individual RPS rounds from trainers defeated and are stored locally in the browser.
 
 ## Run locally
 
