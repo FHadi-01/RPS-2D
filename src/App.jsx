@@ -209,7 +209,7 @@ export default function App() {
   const winner = result === 'win' ? choice : result === 'lose' || result === 'miss' ? foe : null;
   const outcomeText = result === 'win' ? 'YOU WIN!' : result === 'draw' ? 'A DRAW!' : result === 'miss' ? 'NO MOVE!' : 'TRAINER PU WINS!';
 
-  return <main className={`page ${settings.motion ? '' : 'reduced-motion'}`} style={{ '--animation-speed': Number(settings.speed) || 3 }}>
+  return <main className={`page ${settings.motion ? '' : 'reduced-motion'}`} style={{ '--rush-duration': `${.42 / (Number(settings.speed) || 3)}s`, '--cloud-duration': `${.16 / (Number(settings.speed) || 3)}s` }}>
     <section className="game" aria-label="RPS 2D trainer battle">
       <header className="game-topbar"><div className="brand"><span className="brand-mark">✦</span> RPS <em>2D</em></div><div className="top-actions"><span className="record">CASUAL · {trainerIndex + 1}/50</span><button disabled={screen === 'game'} onClick={() => { sound('click'); setScreen('settings'); }} aria-label="Open settings">⚙ SETTINGS</button><button disabled={screen === 'game'} onClick={() => { sound('click'); setScreen('menu'); }} aria-label="Open menu">☰ MENU</button></div></header>
       <div className="battlefield">
