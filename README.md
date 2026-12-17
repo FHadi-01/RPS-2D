@@ -14,3 +14,5 @@ npm.cmd run build
 Double-click `dist/index.html` to play. You do not need to leave a terminal or server running. Run `npm.cmd run build` again after changing the source code. The `.cmd` form works in PowerShell when it blocks `npm.ps1`.
 
 Choose a move with the buttons or press **R**, **P**, or **S** during the six second callout. Each word lasts two seconds. Trainer Pu chooses independently with an equal chance of each move.
+
+The menu includes instructions and settings for music, sound effects, volume, and animation. Settings are saved in your browser. The soundtrack and effects are generated locally, so the standalone game needs no downloaded audio files.
