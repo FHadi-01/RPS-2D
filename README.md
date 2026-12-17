@@ -31,7 +31,7 @@ Use the Casual heart rules in an ongoing run with no fixed trainer limit. The ru
 
 ## How to play
 
-Choose Rock, Paper, or Scissors using the on-screen buttons or press **R**, **P**, or **S**. At the default chant speed, Rock, Paper, and Scissors are shown for two seconds each. You can change your move until the timer ends, unless you enable skip-on-pick in Settings.
+Choose Rock, Paper, or Scissors using the buttons or press **R**, **P**, or **S**. The six-second chant gives two seconds to each move, and Skip chant on pick can end it early.
 
 The rules are:
 
@@ -40,7 +40,7 @@ The rules are:
 - Paper beats Rock
 - Matching moves draw
 
-Statistics distinguish individual RPS rounds from trainer battles: round wins and losses count each move, while battles won counts trainers defeated. Casual, Hardcore, and Endless progress is stored locally in the browser.
+Casual uses 50 trainers and restores one heart after each trainer defeated. Hardcore uses 10 trainers and 10 hearts for the full run. Endless uses Casual rules with no fixed finish. Statistics distinguish individual RPS rounds from trainers defeated and are stored locally in the browser.
 
 ## Run locally
 
