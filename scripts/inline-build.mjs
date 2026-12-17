@@ -13,14 +13,20 @@ async function inlineAsset(match, url, kind) {
   }
   const contents = await readFile(asset, 'utf8');
   return kind === 'script'
-    ? `<script type="module">${contents.replaceAll('</script', '<\\/script')}</script>`
-    : `<style>${contents.replaceAll('</style', '<\\/style')}</style>`;
+    ? `<script type="module">${contents.replaceAll(/<\/script/gi, '<' + String.fromCharCode(92) + '/script')}</script>`
+    : `<style>${contents.replaceAll(/<\/style/gi, '<' + String.fromCharCode(92) + '/style')}</style>`;
 }
 
 const scriptTag = html.match(/<script\b[^>]*\bsrc="([^"]+)"[^>]*><\/script>/);
 const styleTag = html.match(/<link\b[^>]*\brel="stylesheet"[^>]*\bhref="([^"]+)"[^>]*>/);
 if (!scriptTag || !styleTag) throw new Error('Could not find Vite output assets to inline.');
-html = html.replace(scriptTag[0], await inlineAsset(scriptTag[0], scriptTag[1], 'script'));
-html = html.replace(styleTag[0], await inlineAsset(styleTag[0], styleTag[1], 'style'));
+const inlinedScript = await inlineAsset(scriptTag[0], scriptTag[1], 'script');
+const inlinedStyle = await inlineAsset(styleTag[0], styleTag[1], 'style');
+html = html.replace(scriptTag[0], () => inlinedScript);
+html = html.replace(styleTag[0], () => inlinedStyle);
+const closingScripts = (html.match(/<\/script>/g) || []).length;
+if (closingScripts !== 1) {
+  throw new Error(`Standalone HTML contains ${closingScripts} closing script tags.`);
+}
 await writeFile(output, html, 'utf8');
 console.log('Created standalone dist/index.html — open it directly, no server needed.');
