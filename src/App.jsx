@@ -119,7 +119,7 @@ export default function App() {
   useEffect(() => {
     if (!settings.music || screen !== 'game' || paused) return undefined;
     let step = 0;
-    const timer = setInterval(() => audio.current.music(step++, settings.volume / 100), 520);
+    const timer = setInterval(() => audio.current.music(step++, settings.volume / 100), 260);
     return () => clearInterval(timer);
   }, [settings.music, settings.volume, screen, paused]);
 

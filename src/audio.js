@@ -42,7 +42,7 @@ export class SoundEngine {
   music(step, volume) {
     if (!volume) return;
     const melody = [262, 330, 392, 523, 392, 330, 294, 392, 440, 587, 440, 392, 330, 392, 262, 196];
-    this.tone(melody[step % melody.length], .34, volume * .028, 'triangle');
-    if (step % 4 === 0) this.tone(131, .42, volume * .018, 'sine');
+    this.tone(melody[step % melody.length], .19, volume * .035, 'triangle');
+    if (step % 4 === 0) this.tone(131, .27, volume * .025, 'sine');
   }
 }
