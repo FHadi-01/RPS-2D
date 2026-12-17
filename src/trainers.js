@@ -15,6 +15,12 @@ export const BIOMES = [
   { name: 'Golden Prairie', sky: '#f2dca2', land: '#c3ba66', hill: '#b5a36f' },
   { name: 'Thunder Mesa', sky: '#798da8', land: '#9b886e', hill: '#6f7186' },
   { name: 'Fungal Hollow', sky: '#a6a2c2', land: '#8b9b80', hill: '#7b799f' },
+  { name: 'Sakura Garden', sky: '#f5bed2', land: '#91b983', hill: '#c58fa6' },
+  { name: 'Neon Arcade', sky: '#57457d', land: '#766497', hill: '#413b70' },
+  { name: 'Obsidian Cavern', sky: '#59646f', land: '#545866', hill: '#343e50' },
+  { name: 'Sky Islands', sky: '#89c9e8', land: '#a1c3a6', hill: '#a4b7ca' },
+  { name: 'Red Canyon', sky: '#dda087', land: '#c47760', hill: '#9e6558' },
+  { name: 'Rainy Harbor', sky: '#8daaba', land: '#668c9f', hill: '#5e778b' },
 ];
 
 // Each entry has a distinct name, look seed, attitude, and lines.

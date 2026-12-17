@@ -221,7 +221,7 @@ export default function App() {
             const following = trainerRef.current + 1;
             trainerRef.current = following;
             hpRef.current = { you: modeRef.current === 'hardcore' ? hpRef.current.you : 3, foe: modeRef.current === 'hardcore' ? 1 : 3 };
-            setTrainerIndex(following); setYouHp(3); setFoeHp(3);
+            setTrainerIndex(following); setYouHp(hpRef.current.you); setFoeHp(hpRef.current.foe);
             startRound(following);
           } else startRound();
           return;
