@@ -4,6 +4,18 @@ RPS 2D is a pixel-art Rock, Paper, Scissors trainer-battle game built with React
 
 **Play online:** [rps-2d.vercel.app](https://rps-2d.vercel.app/)
 
+## At a glance
+
+| | |
+|---|---|
+| Stack | React 19, Vite, local browser assets |
+| Modes | Casual, Hardcore, Endless |
+| Persistence | Browser-local statistics; no account or backend required |
+| Build | Vite development server or a standalone `dist/index.html` |
+| Deployment | Vercel-compatible static build |
+
+RPS 2D is intentionally self-contained. The game does not require a server, remote database, login, or paid API key.
+
 ## Features
 
 - Pixel-art trainers, creatures, battle effects, and biomes
@@ -79,6 +91,15 @@ The project is configured for Vercel with Vite. The production build uses `dist`
 ```text
 npm run build
 ```
+
+The generated `dist/index.html` is self-contained and can be opened directly for a local production check.
+
+## Quality notes
+
+- Game statistics are stored locally in the browser.
+- The trainer dialogue, sprites, audio, and game rules ship with the app.
+- The build is deterministic from the checked-in source and package lockfile.
+- No player account or network service is required for the core game loop.
 
 ## License
 
