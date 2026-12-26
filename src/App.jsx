@@ -21,54 +21,6 @@ const savedStats = () => { try { return { ...emptyStats, ...JSON.parse(localStor
 function shuffled(items) { const copy = [...items]; for (let i = copy.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [copy[i], copy[j]] = [copy[j], copy[i]]; } return copy; }
 function makeRun(length) { return shuffled(TRAINERS).slice(0, length).map(t => ({ ...t, biome: t.id === 0 ? BIOMES[0] : BIOMES[1 + Math.floor(Math.random() * (BIOMES.length - 1))] })); }
 
-const ART = {
-  rock: [
-    '.......kkkkkk.......','.....kkggggggkk.....','...kkggggggggggkk...','..kggggggggggggggk..',
-    '.kggggggggggggggggk.','kggggggggggggggggggk','kggggkkggggggkkggggk','kggggkwkgggggkwkggggk',
-    'kggggkkggggggkkggggk','kggggggggggggggggggk','kgggghggggggghggggk','kggghhhggggghhhgggk',
-    'kggggggggggggggggggk','.kggggggggggggggggk.','..kggggggggggggggk..','...kkggggggggggkk...',
-    '.....kkhhhhhhkk.....','.......kkkkkk.......',
-  ],
-  paper: [
-    '.....kkkkkkkkkkk.....','.....kwwwwwwwwwk.....','.....kwbbbbbbbwk.....','.....kwwwwwwwwwk.....',
-    '.....kwwwwwwwwwk.....','.....kwwkwwwwkwwk.....','.....kwwkwwwwkwwk.....','.....kwwwwwwwwwk.....',
-    '.....kwwwwwrwwwk.....','.....kwwwwrrrwwk.....','.....kwwwwwrwwwk.....','.....kwwwwwwwwwk.....',
-    '.....kwbbbbbbbwk.....','.....kwwwwwwwwwk.....','.....kwwwwwwwwwk.....','.....kwwwwwwwwwk.....',
-    '.....kkkkkkkkkkk.....','.....................',
-  ],
-  scissors: [
-    '....rrr.....rrr......','...rkkkr...rkkkr.....','..rkwwkkr.rkwwkkr....','..rkwwkkrrkwwkkr.....',
-    '...rkkkrrrrkkkr......','....rrrrkrrrr........','.......kkk...........','......ksssk..........',
-    '.....kssskssk........','....ksssk.kssk.......','...ksssk...kssk......','..ksssk.....kssk.....',
-    '.ksssk.......kssk....','ksssk.........kssk...','kssk...........kssk..','ksk.............ksk..',
-    'kk...............kk..','.....................',
-  ],
-  trainer: [
-    '.......hhhhhh........','.....hhhhhhrhhh......','....hhwwwwwwhh.......','....hwwwwwwwwh.......',
-    '....hwkwwkwkwh.......','....hwwwwwwwwh.......','.....hwwkkwwh........','......hhhhhh.........',
-    '....rrrbbbbrrr.......','...rrrbbbbbrrrr......','..rrrbbbbbbbrrr......','..rrbbbbbbbbrrr......',
-    '...rbbbbbbbbrr.......','....bbbbbbbb.........','....bbb..bbb.........','...bbb....bbb........',
-    '..kkkk....kkkk.......','..kkkk....kkkk.......',
-  ],
-  hero: [
-    '.......cccccc........','.....cccccccccc......','....ccwwwwwwcc.......','....cwwwwwwwwc.......',
-    '....cwwwwwwwwc...ww..','.....cwwwwc....wwww.','......cccc.....wwww.','....bbbggbbb..wwwww.',
-    '...bbbggggbbbwwww...','..bbbggggggbbbb......','..bbbggggggbbb.......','...bbbbbbbbbb........',
-    '....bbbbbbbb.........','....bbb..bbb.........','...bbb....bbb........','..kkkk....kkkk.......','..kkkk....kkkk.......','.....................',
-  ],
-};
-const PALETTE = { k: '#24353e', g: '#91949b', h: '#626d75', w: '#fff8e5', b: '#78c5dc', r: '#ed706a', s: '#d8ebee', c: '#d45650' };
-const TRAINER_PALETTE = { ...PALETTE, h: '#725348', w: '#f2c99e', b: '#e9e2c4', r: '#9d5550' };
-const HERO_PALETTE = { ...PALETTE, c: '#415c83', w: '#efbd96', b: '#4375a2', g: '#d5e5d2' };
-
-function Sprite({ kind, className = '', label }) {
-  const rows = ART[kind];
-  const palette = kind === 'trainer' ? TRAINER_PALETTE : kind === 'hero' ? HERO_PALETTE : PALETTE;
-  return <svg className={`sprite ${className}`} viewBox={`0 0 ${rows[0].length} ${rows.length}`} role="img" aria-label={label || kind} shapeRendering="crispEdges">
-    {rows.flatMap((row, y) => [...row].map((pixel, x) => pixel === '.' ? null : <rect key={`${x}-${y}`} x={x} y={y} width="1" height="1" fill={palette[pixel]} />))}
-  </svg>;
-}
-
 function Scenery({ biome }) {
   return <div className={`scenery biome-${biome.name.toLowerCase().replaceAll(' ', '-')}`} style={{ '--biome-sky': biome.sky, '--biome-land': biome.land, '--biome-hill': biome.hill }} aria-hidden="true">
     <div className="sky" /><div className="sun" /><div className="cloud cloud-a" /><div className="cloud cloud-b" />
@@ -89,7 +41,6 @@ export default function App() {
   const [line, setLine] = useState(randomLine('intro'));
   const [screen, setScreen] = useState('menu');
   const [settings, setSettings] = useState(savedSettings);
-  const [scores, setScores] = useState({ wins: 0, losses: 0, draws: 0, streak: 0 });
   const [stats, setStats] = useState(savedStats);
   const [trainerIndex, setTrainerIndex] = useState(0);
   const [youHp, setYouHp] = useState(3);
@@ -137,7 +88,6 @@ export default function App() {
     setTrainerIndex(0); setYouHp(hpRef.current.you); setFoeHp(hpRef.current.foe);
     abortRef.current = false;
     pauseRef.current = false; setPaused(false);
-    setScores({ wins: 0, losses: 0, draws: 0, streak: 0 });
     if (selectedMode === 'endless') setStats(previous => ({ ...previous, endlessRuns: previous.endlessRuns + 1 }));
     startRound(0);
   }
@@ -210,12 +160,6 @@ export default function App() {
           if (outcome === 'lose' || outcome === 'miss') { hpRef.current.you--; setYouHp(hpRef.current.you); }
           setStats(previous => ({ ...previous, roundsWon: previous.roundsWon + (outcome === 'win' ? 1 : 0), roundsLost: previous.roundsLost + (outcome === 'lose' || outcome === 'miss' ? 1 : 0) }));
           sound('reveal');
-          setScores((previous) => ({
-            wins: previous.wins + (outcome === 'win' ? 1 : 0),
-            losses: previous.losses + (outcome === 'lose' || outcome === 'miss' ? 1 : 0),
-            draws: previous.draws + (outcome === 'draw' ? 1 : 0),
-            streak: outcome === 'win' ? previous.streak + 1 : 0,
-          }));
         }
         if (next === 'impact') sound('clash');
         if (next === 'result') sound(resultRef.current === 'win' ? 'win' : resultRef.current === 'draw' ? 'draw' : 'lose');
@@ -245,7 +189,6 @@ export default function App() {
   const activeWord = WORDS[Math.min(2, Math.floor(elapsed / 2))];
   const showFighters = ['reveal', 'rush', 'impact', 'result'].includes(phase);
   const winner = result === 'win' ? choice : result === 'lose' || result === 'miss' ? foe : null;
-  const outcomeText = result === 'win' ? 'YOU WIN!' : result === 'draw' ? 'A DRAW!' : result === 'miss' ? 'NO MOVE!' : 'TRAINER PU WINS!';
 
   return <main className={`page ${settings.motion ? '' : 'reduced-motion'}`} style={{ '--rush-duration': `${.42 / (Number(settings.speed) || 3)}s`, '--cloud-duration': `${.16 / (Number(settings.speed) || 3)}s` }}>
     <section className="game" aria-label="RPS 2D trainer battle">
